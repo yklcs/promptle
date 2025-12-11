@@ -6,8 +6,11 @@ from diffusers import ZImagePipeline  # type: ignore
 from sdnq.loader import apply_sdnq_options_to_model
 
 pipe = ZImagePipeline.from_pretrained(
-    "Disty0/Z-Image-Turbo-SDNQ-uint4-svd-r32", torch_dtype=torch.bfloat16
+    "Disty0/Z-Image-Turbo-SDNQ-uint4-svd-r32",
+    torch_dtype=torch.bfloat16,
 )
+pipe.to("cuda")
+
 
 pipe.transformer = apply_sdnq_options_to_model(
     pipe.transformer, use_quantized_matmul=True
@@ -16,9 +19,8 @@ pipe.text_encoder = apply_sdnq_options_to_model(
     pipe.text_encoder, use_quantized_matmul=True
 )
 
-pipe.to("cuda")
-pipe.transformer.set_attention_backend("flash")
-generator = torch.manual_seed(42)
+pipe.transformer.set_attention_backend("sage")
+generator = torch.cuda.manual_seed(42)
 
 while 1:
     prompt = input()
@@ -27,7 +29,7 @@ while 1:
         prompt=prompt,
         height=3 * 16 * 9,
         width=3 * 16 * 16,
-        num_inference_steps=6,
+        num_inference_steps=7,
         guidance_scale=0.0,
         generator=generator,
     ).images[0]

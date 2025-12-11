@@ -25,6 +25,10 @@
           cmake
           openssl
           jq
+          rustc
+          cargo
+          pkg-config
+          numactl
         ]
         ++ (with cudaPackages_12_8; [
           cuda_cccl
