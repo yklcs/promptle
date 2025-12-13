@@ -1,0 +1,65 @@
+import hashlib
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_file
+from problem import ProblemGenerator
+
+app = Flask(__name__)
+
+img_dir = Path("images")
+img_dir.mkdir(exist_ok=True)
+
+generator = ProblemGenerator()
+
+
+def get_prompt_hash(prompt: str) -> str:
+    return hashlib.md5(prompt.encode()).hexdigest()
+
+
+@app.route("/problem")
+def problem():
+    prompt = "happy penguin skating on ice"
+    prompt = prompt.lower().strip()
+    prompt_hash = get_prompt_hash(prompt)
+    image_path = img_dir / f"{prompt_hash}.jpg"
+
+    if not image_path.exists():
+        image, embedding = generator(prompt)
+        image.save(image_path, format="JPEG")
+
+    return jsonify(
+        {"image": f"/image/{prompt_hash}", "embedding": embedding},
+    )
+
+
+@app.route("/image/", methods=["POST"])
+def create_image():
+    data = request.get_json()
+    prompt: str = data.get("prompt")
+    prompt = prompt.lower().strip()
+
+    if not prompt:
+        return jsonify({"error": "prompt is required"}), 400
+
+    prompt_hash = get_prompt_hash(prompt)
+    image_path = img_dir / f"{prompt_hash}.jpg"
+
+    if not image_path.exists():
+        image, _ = generator(prompt)
+        image.save(image_path, format="JPEG")
+
+    return jsonify(
+        {
+            "image": f"/image/{prompt_hash}",
+        }
+    )
+
+
+@app.route("/image/<id>")
+def get_image(id):
+    image_path = img_dir / f"{id}.jpg"
+
+    if not image_path.exists():
+        return jsonify({"error": "Image not found"}), 404
+
+    return send_file(image_path, mimetype="image/jpeg")
