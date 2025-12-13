@@ -33,8 +33,9 @@ def initialize():
 def generate(prompt: str, shape: tuple[int, int], steps: int) -> Image:
     assert pipe is not None
 
+    print(prompt)
     image = pipe(
-        prompt=prompt,
+        prompt=[prompt],
         height=shape[0],
         width=shape[1],
         num_inference_steps=steps,

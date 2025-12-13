@@ -1,4 +1,5 @@
 import hashlib
+import threading
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file
@@ -12,21 +13,36 @@ img_dir = Path("images")
 img_dir.mkdir(exist_ok=True)
 
 generator = ProblemGenerator()
+generation_lock = threading.Lock()
+
+
+PROMPTS = [
+    "happy penguin skating on ice",
+    "oil painting of neural network",
+    "snowing university campus at night",
+    "full moon in night sky",
+    "white cat sleeping on bed",
+]
+prompt_id = 0
 
 
 def get_prompt_hash(prompt: str) -> str:
     return hashlib.md5(prompt.encode()).hexdigest()
 
 
-@app.route("/problem")
+@app.route("/problem", methods=["POST"])
 def problem():
-    prompt = "happy penguin skating on ice"
+    global prompt_id
+
+    prompt = PROMPTS[prompt_id % len(PROMPTS)]
     prompt = prompt.lower().strip()
     prompt_hash = get_prompt_hash(prompt)
     image_path = img_dir / f"{prompt_hash}.jpg"
+    prompt_id += 1
 
-    image, sentence_embedding, word_embeddings = generator(prompt)
-    image.save(image_path, format="JPEG")
+    with generation_lock:
+        image, sentence_embedding, word_embeddings = generator(prompt)
+        image.save(image_path, format="JPEG")
 
     return jsonify(
         {
@@ -50,8 +66,9 @@ def create_image():
     image_path = img_dir / f"{prompt_hash}.jpg"
 
     if not image_path.exists():
-        image, _, _ = generator(prompt)
-        image.save(image_path, format="JPEG")
+        with generation_lock:
+            image, _, _ = generator(prompt)
+            image.save(image_path, format="JPEG")
 
     return jsonify(
         {
