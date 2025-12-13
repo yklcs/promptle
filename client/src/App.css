@@ -1,42 +1,423 @@
-#root {
-  max-width: 1280px;
+/* Game Container */
+.game-container {
+  max-width: 900px;
   margin: 0 auto;
+  padding: 1rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.game-header {
+  text-align: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid #3a3a3c;
+  margin-bottom: 1.5rem;
+}
+
+.game-header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.2rem;
+  text-transform: uppercase;
+  margin: 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.game-header .subtitle {
+  color: #818384;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+/* Loading States */
+.loading, .model-loading {
+  text-align: center;
   padding: 2rem;
+  color: #818384;
+}
+
+.model-loading {
+  background: #1a1a1b;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #3a3a3c;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  transition: width 0.3s ease;
+}
+
+.error-message {
+  color: #ff6b6b;
+  text-align: center;
+  padding: 1rem;
+  background: rgba(255, 107, 107, 0.1);
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+
+/* Game Content */
+.game-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+/* Target Section */
+.target-section {
   text-align: center;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.target-section h2 {
+  font-size: 1rem;
+  color: #818384;
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+  margin-bottom: 0.75rem;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
+.image-container {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.target-image {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.target-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Game Board */
+.game-board {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Guesses Container */
+.guesses-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Guess Row */
+.guess-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.guess-row.empty {
+  opacity: 0.3;
+}
+
+/* Word Tiles */
+.guess-words {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.word-tile {
+  min-width: 80px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: lowercase;
+  border-radius: 6px;
+  padding: 0 0.75rem;
+  transition: all 0.3s ease;
+  border: 2px solid #3a3a3c;
+  background: #121213;
+}
+
+.word-tile.empty {
+  background: transparent;
+}
+
+.word-tile.perfect {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: white;
+  animation: pop 0.3s ease;
+}
+
+.word-tile.similar {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: white;
+  animation: pop 0.3s ease;
+}
+
+.word-tile.incorrect {
+  background: #3a3a3c;
+  border-color: #3a3a3c;
+  color: #d7dadc;
+  animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Sentence Similarity */
+.sentence-similarity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  height: 50px;
+  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.sentence-similarity.perfect {
+  background: #3b82f6;
+  color: white;
+}
+
+.sentence-similarity.similar {
+  background: #22c55e;
+  color: white;
+}
+
+.sentence-similarity.incorrect {
+  background: #3a3a3c;
+  color: #d7dadc;
+}
+
+.similarity-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.similarity-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  opacity: 0.9;
+}
+
+/* Guess Image */
+.guess-image-container {
+  width: 100px;
+  height: 50px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.guess-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Input Form */
+.guess-form {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.guess-input {
+  flex: 1;
+  max-width: 400px;
+  padding: 0.875rem 1rem;
+  font-size: 1rem;
+  border: 2px solid #3a3a3c;
+  border-radius: 8px;
+  background: #121213;
+  color: #d7dadc;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.guess-input:focus {
+  border-color: #667eea;
+}
+
+.guess-input::placeholder {
+  color: #565758;
+}
+
+.guess-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.submit-button {
+  padding: 0.875rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.submit-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.submit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Win Message */
+.win-message {
+  text-align: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-radius: 12px;
+  border: 2px solid #667eea;
+  margin-top: 1rem;
+}
+
+.win-message h2 {
+  font-size: 2rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.win-message p {
+  color: #818384;
+  margin: 0;
+}
+
+/* Legend */
+.legend {
+  margin-top: auto;
+  padding: 1.5rem;
+  background: #1a1a1b;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.legend h3 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+  margin: 0 0 0.5rem 0;
+  color: #d7dadc;
+}
+
+.legend > p {
+  color: #818384;
+  font-size: 0.9rem;
+  margin: 0 0 1rem 0;
+}
+
+.legend-items {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #818384;
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.legend-color.perfect {
+  background: #3b82f6;
+}
+
+.legend-color.similar {
+  background: #22c55e;
+}
+
+.legend-color.incorrect {
+  background: #3a3a3c;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .game-header h1 {
+    font-size: 1.8rem;
   }
-  to {
-    transform: rotate(360deg);
+
+  .word-tile {
+    min-width: 55px;
+    height: 40px;
+    font-size: 0.75rem;
+    padding: 0 0.5rem;
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
+  .sentence-similarity {
+    min-width: 60px;
+    height: 40px;
   }
-}
 
-.card {
-  padding: 2em;
-}
+  .similarity-value {
+    font-size: 0.9rem;
+  }
 
-.read-the-docs {
-  color: #888;
+  .guess-image-container {
+    width: 80px;
+    height: 40px;
+  }
+
+  .guess-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .guess-input {
+    max-width: none;
+  }
+
+  .legend-items {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
 }

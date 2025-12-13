@@ -26,4 +26,34 @@ self.onmessage = async (event: MessageEvent<{ type: string; text: string }>) => 
       self.postMessage({ type: "error", data: (error as Error).message });
     }
   }
+
+  if (type === "extractPrompt") {
+    try {
+      const extractor = await getExtractor();
+      
+      // Extract sentence embedding
+      const sentenceOutput = await extractor(text, { pooling: "mean", normalize: true });
+      const sentenceEmbedding = Array.from(sentenceOutput.data) as number[];
+      
+      // Extract word embeddings
+      const words = text.toLowerCase().trim().split(/\s+/);
+      const wordEmbeddings: number[][] = [];
+      
+      for (const word of words) {
+        const wordOutput = await extractor(word, { pooling: "mean", normalize: true });
+        wordEmbeddings.push(Array.from(wordOutput.data) as number[]);
+      }
+      
+      self.postMessage({ 
+        type: "promptResult", 
+        data: { 
+          sentenceEmbedding, 
+          wordEmbeddings,
+          words 
+        } 
+      });
+    } catch (error) {
+      self.postMessage({ type: "error", data: (error as Error).message });
+    }
+  }
 };
