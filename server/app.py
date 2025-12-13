@@ -23,12 +23,15 @@ def problem():
     prompt_hash = get_prompt_hash(prompt)
     image_path = img_dir / f"{prompt_hash}.jpg"
 
-    if not image_path.exists():
-        image, embedding = generator(prompt)
-        image.save(image_path, format="JPEG")
+    image, sentence_embedding, word_embeddings = generator(prompt)
+    image.save(image_path, format="JPEG")
 
     return jsonify(
-        {"image": f"/image/{prompt_hash}", "embedding": embedding},
+        {
+            "image": f"/image/{prompt_hash}",
+            "sentence_embedding": sentence_embedding,
+            "word_embeddings": word_embeddings,
+        },
     )
 
 

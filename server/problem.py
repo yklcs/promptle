@@ -19,11 +19,21 @@ class ProblemGenerator:
         )
         t2i.initialize()
 
-    def __call__(self, prompt):
+    def __call__(self, prompt: str):
+        prompt = prompt.lower().strip()
+
         img = t2i.generate(prompt, (320, 640), 7)
-        embedding = self.sent2vec.encode(
+        sentence_embedding = self.sent2vec.encode(
             prompt,
             normalize_embeddings=True,
         ).tolist()
 
-        return img, embedding
+        word_embeddings = [
+            self.sent2vec.encode(
+                word.lower().strip(),
+                normalize_embeddings=True,
+            ).tolist()
+            for word in prompt.split()
+        ]
+
+        return img, sentence_embedding, word_embeddings
