@@ -26,6 +26,7 @@ dependencies = [
     "torchvision>=0.24.1",
     "transformers>=4.57.3",
     "flask>=3.1.2",
+    "flask-cors>=5.0.0",
     "sentence-transformers>=5.2.0",
     "optimum-onnx[onnxruntime-gpu]",
 ]

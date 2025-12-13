@@ -2,9 +2,11 @@ import hashlib
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file
+from flask_cors import CORS
 from problem import ProblemGenerator
 
 app = Flask(__name__)
+CORS(app)  # Enable CORS for development
 
 img_dir = Path("images")
 img_dir.mkdir(exist_ok=True)
@@ -48,7 +50,7 @@ def create_image():
     image_path = img_dir / f"{prompt_hash}.jpg"
 
     if not image_path.exists():
-        image, _ = generator(prompt)
+        image, _, _ = generator(prompt)
         image.save(image_path, format="JPEG")
 
     return jsonify(
