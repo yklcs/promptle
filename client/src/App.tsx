@@ -33,11 +33,44 @@ function cosineSimilarity(a: number[], b: number[]): number {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-// Get color class based on similarity
-function getSimilarityColor(similarity: number): string {
-  if (similarity >= 0.99) return "perfect"; // Blue - exact match
-  if (similarity >= 0.7) return "similar"; // Green - similar
-  return "incorrect"; // Red/gray - incorrect
+// Get color based on similarity (continuous gradient for <0.99)
+function getSimilarityColor(similarity: number): { className: string; style?: React.CSSProperties } {
+  if (similarity >= 0.99) {
+    return { className: "perfect" }; // Blue - exact match
+  }
+  
+  // Continuous color mapping for values under 0.99
+  // Map similarity from [0, 0.99) to a color gradient
+  // Red (low) -> Orange -> Yellow -> Green (high)
+  const normalizedValue = Math.max(0, Math.min(0.99, similarity)) / 0.99;
+  
+  let r: number, g: number, b: number;
+  
+  if (normalizedValue < 0.5) {
+    // Red to Yellow (0 to 0.5)
+    const t = normalizedValue * 2;
+    r = 255;
+    g = Math.round(t * 255);
+    b = 0;
+  } else {
+    // Yellow to Green (0.5 to 1.0)
+    const t = (normalizedValue - 0.5) * 2;
+    r = Math.round(255 * (1 - t));
+    g = 255;
+    b = 0;
+  }
+  
+  const backgroundColor = `rgb(${r}, ${g}, ${b})`;
+  const textColor = normalizedValue > 0.6 ? 'white' : '#121213';
+  
+  return {
+    className: "continuous",
+    style: {
+      backgroundColor,
+      borderColor: backgroundColor,
+      color: textColor
+    }
+  };
 }
 
 // Get similarity label
@@ -117,23 +150,7 @@ function App() {
       );
 
       const wordSimilarities = guessEmbeddings.wordEmbeddings.map(
-        (wordEmb, i) => {
-          // Find best matching word from target
-          let bestSimilarity = 0;
-          for (const targetWordEmb of problem.word_embeddings) {
-            const sim = cosineSimilarity(wordEmb, targetWordEmb);
-            if (sim > bestSimilarity) bestSimilarity = sim;
-          }
-          // Also check exact position match
-          if (i < problem.word_embeddings.length) {
-            const positionSim = cosineSimilarity(
-              wordEmb,
-              problem.word_embeddings[i]
-            );
-            if (positionSim > bestSimilarity) bestSimilarity = positionSim;
-          }
-          return bestSimilarity;
-        }
+        (wordEmb, i) => cosineSimilarity(wordEmb, problem.word_embeddings[i])
       );
 
       // Generate image for the guess
@@ -193,55 +210,67 @@ function App() {
         <div className="loading">Loading puzzle...</div>
       ) : problem ? (
         <div className="game-content">
-          {/* Target Image */}
-          <div className="target-section">
-            <h2>Target Image</h2>
-            <div className="image-container target-image">
-              <img src={`${API_BASE}${problem.image}`} alt="Target" />
-            </div>
-          </div>
-
           {/* Game Board */}
           <div className="game-board">
+            {/* Images Section */}
+            <div className="images-section">
+              <div className="image-column">
+                <h2>Target Image</h2>
+                <div className="image-container target-image">
+                  <img src={`${API_BASE}${problem.image}`} alt="Target" />
+                </div>
+              </div>
+              <div className="image-column">
+                <h2>Your Guess</h2>
+                <div className="image-container guess-preview">
+                  {guesses.length > 0 && guesses[guesses.length - 1].guessImage ? (
+                    <img
+                      src={guesses[guesses.length - 1].guessImage!}
+                      alt="Latest guess"
+                    />
+                  ) : (
+                    <div className="empty-preview">Your generated image will appear here</div>
+                  )}
+                </div>
+              </div>
+            </div>
             {/* Previous Guesses */}
             <div className="guesses-container">
               {guesses.map((guess, guessIndex) => (
                 <div key={guessIndex} className="guess-row">
                   <div className="guess-words">
-                    {guess.words.map((word, wordIndex) => (
+                    {guess.words.map((word, wordIndex) => {
+                      const colorInfo = getSimilarityColor(guess.wordSimilarities[wordIndex]);
+                      return (
+                        <div
+                          key={wordIndex}
+                          className={`word-tile ${colorInfo.className}`}
+                          style={colorInfo.style}
+                          title={`Similarity: ${(
+                            guess.wordSimilarities[wordIndex] * 100
+                          ).toFixed(1)}%`}
+                        >
+                          {word}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {(() => {
+                    const colorInfo = getSimilarityColor(guess.sentenceSimilarity);
+                    return (
                       <div
-                        key={wordIndex}
-                        className={`word-tile ${getSimilarityColor(
-                          guess.wordSimilarities[wordIndex]
-                        )}`}
-                        title={`Similarity: ${(
-                          guess.wordSimilarities[wordIndex] * 100
-                        ).toFixed(1)}%`}
+                        className={`sentence-similarity ${colorInfo.className}`}
+                        style={colorInfo.style}
                       >
-                        {word}
+                        <span className="similarity-value">
+                          {(guess.sentenceSimilarity * 100).toFixed(0)}%
+                        </span>
+                        <span className="similarity-label">
+                          {getSimilarityLabel(guess.sentenceSimilarity)}
+                        </span>
                       </div>
-                    ))}
-                  </div>
-                  <div
-                    className={`sentence-similarity ${getSimilarityColor(
-                      guess.sentenceSimilarity
-                    )}`}
-                  >
-                    <span className="similarity-value">
-                      {(guess.sentenceSimilarity * 100).toFixed(0)}%
-                    </span>
-                    <span className="similarity-label">
-                      {getSimilarityLabel(guess.sentenceSimilarity)}
-                    </span>
-                  </div>
-                  {guess.guessImage && (
-                    <div className="guess-image-container">
-                      <img
-                        src={guess.guessImage}
-                        alt={`Guess ${guessIndex + 1}`}
-                      />
-                    </div>
-                  )}
+                    );
+                  })()}
                 </div>
               ))}
 
