@@ -9,6 +9,7 @@ interface Problem {
   image: string;
   sentence_embedding: number[];
   word_embeddings: number[][];
+  elapsed?: number;
 }
 
 interface Guess {
@@ -17,6 +18,7 @@ interface Guess {
   wordSimilarities: number[];
   sentenceSimilarity: number;
   guessImage: string | null;
+  elapsed?: number;
 }
 
 // Cosine similarity between two vectors
@@ -109,7 +111,7 @@ function App() {
 
   // Generate image for a guess
   const generateGuessImage = useCallback(
-    async (prompt: string): Promise<string | null> => {
+    async (prompt: string): Promise<{ image: string | null; elapsed?: number }> => {
       try {
         const response = await fetch(`${API_BASE}/image/`, {
           method: "POST",
@@ -117,9 +119,12 @@ function App() {
           body: JSON.stringify({ prompt }),
         });
         const data = await response.json();
-        return data.image ? `${API_BASE}${data.image}` : null;
+        return {
+          image: data.image ? `${API_BASE}${data.image}` : null,
+          elapsed: data.elapsed,
+        };
       } catch {
-        return null;
+        return { image: null };
       }
     },
     []
@@ -154,7 +159,7 @@ function App() {
       );
 
       // Generate image for the guess
-      const guessImage = await generateGuessImage(currentGuess);
+      const { image: guessImage, elapsed } = await generateGuessImage(currentGuess);
 
       const newGuess: Guess = {
         text: currentGuess,
@@ -162,6 +167,7 @@ function App() {
         wordSimilarities,
         sentenceSimilarity,
         guessImage,
+        elapsed,
       };
 
       setGuesses((prev) => [...prev, newGuess]);
@@ -218,16 +224,28 @@ function App() {
                 <h2>Target Image</h2>
                 <div className="image-container target-image">
                   <img src={`${API_BASE}${problem.image}`} alt="Target" />
+                  {problem.elapsed !== undefined && (
+                    <div className="elapsed-time">
+                      Generated in {(problem.elapsed * 1000).toFixed(0)}ms
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="image-column">
                 <h2>Your Guess</h2>
                 <div className="image-container guess-preview">
                   {guesses.length > 0 && guesses[guesses.length - 1].guessImage ? (
-                    <img
-                      src={guesses[guesses.length - 1].guessImage!}
-                      alt="Latest guess"
-                    />
+                    <>
+                      <img
+                        src={guesses[guesses.length - 1].guessImage!}
+                        alt="Latest guess"
+                      />
+                      {guesses[guesses.length - 1].elapsed !== undefined && (
+                        <div className="elapsed-time">
+                          Generated in {(guesses[guesses.length - 1].elapsed! * 1000).toFixed(0)}ms
+                        </div>
+                      )}
+                    </>
                   ) : (
                     <div className="empty-preview">Your generated image will appear here</div>
                   )}
@@ -276,7 +294,7 @@ function App() {
 
               {/* Empty rows for remaining guesses */}
               {!gameWon &&
-                Array.from({ length: Math.max(0, 6 - guesses.length) }).map(
+                Array.from({ length: Math.max(0, 5 - guesses.length) }).map(
                   (_, i) => (
                     <div key={`empty-${i}`} className="guess-row empty">
                       <div className="guess-words">
