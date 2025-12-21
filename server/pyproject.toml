@@ -29,12 +29,22 @@ dependencies = [
     "flask-cors>=5.0.0",
     "sentence-transformers>=5.2.0",
     "optimum-onnx[onnxruntime-gpu]",
+    "clip",
+    "t2ibenchmark",
+    "clean-fid>=0.1.35",
+    "clip-score>=0.2.1",
+    "torchmetrics>=1.8.2",
+    "matplotlib>=3.10.8",
+    "image-reward>=1.5",
+    "adjusttext>=1.3.0",
 ]
 
 [tool.uv.sources]
 diffusers = { git = "https://github.com/huggingface/diffusers" }
 sageattention = { git = "https://github.com/thu-ml/SageAttention" }
 optimum-onnx = { git = "https://github.com/huggingface/optimum-onnx" }
+clip = { git = "https://github.com/openai/CLIP.git" }
+t2ibenchmark = { git = "https://github.com/boomb0om/text2image-benchmark" }
 
 [tool.uv]
 no-build-isolation-package = ["flash-attn", "sageattention"]

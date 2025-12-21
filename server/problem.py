@@ -22,7 +22,7 @@ class ProblemGenerator:
     def __call__(self, prompt: str):
         prompt = prompt.lower().strip()
 
-        img = t2i.generate(prompt, (320, 640), 7)
+        img, elapsed = t2i.generate(prompt, (320, 640), 7)
         sentence_embedding = self.sent2vec.encode(
             prompt,
             normalize_embeddings=True,
@@ -36,4 +36,4 @@ class ProblemGenerator:
             for word in prompt.split()
         ]
 
-        return img, sentence_embedding, word_embeddings
+        return img, elapsed, sentence_embedding, word_embeddings

@@ -29,6 +29,9 @@
           cargo
           pkg-config
           numactl
+          unzip
+          libglvnd
+          glib
         ]
         ++ (with cudaPackages_12_8; [
           cuda_cccl

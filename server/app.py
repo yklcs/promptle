@@ -17,11 +17,11 @@ generation_lock = threading.Lock()
 
 
 PROMPTS = [
-    "happy penguin skating on ice",
-    "oil painting of neural network",
-    "snowing university campus at night",
-    "full moon in night sky",
-    "white cat sleeping on bed",
+    "kitten napping on a cloud",
+    # "oil painting of neural network",
+    # "snowing university campus at night",
+    # "full moon in night sky",
+    # "white cat sleeping on bed",
 ]
 prompt_id = 0
 
@@ -34,6 +34,8 @@ def get_prompt_hash(prompt: str) -> str:
 def problem():
     global prompt_id
 
+    print("POST /problem")
+
     prompt = PROMPTS[prompt_id % len(PROMPTS)]
     prompt = prompt.lower().strip()
     prompt_hash = get_prompt_hash(prompt)
@@ -41,7 +43,7 @@ def problem():
     prompt_id += 1
 
     with generation_lock:
-        image, sentence_embedding, word_embeddings = generator(prompt)
+        image, elapsed, sentence_embedding, word_embeddings = generator(prompt)
         image.save(image_path, format="JPEG")
 
     return jsonify(
@@ -49,6 +51,7 @@ def problem():
             "image": f"/image/{prompt_hash}",
             "sentence_embedding": sentence_embedding,
             "word_embeddings": word_embeddings,
+            "elapsed": elapsed,
         },
     )
 
@@ -65,16 +68,11 @@ def create_image():
     prompt_hash = get_prompt_hash(prompt)
     image_path = img_dir / f"{prompt_hash}.jpg"
 
-    if not image_path.exists():
-        with generation_lock:
-            image, _, _ = generator(prompt)
-            image.save(image_path, format="JPEG")
+    with generation_lock:
+        image, elapsed, _, _ = generator(prompt)
+        image.save(image_path, format="JPEG")
 
-    return jsonify(
-        {
-            "image": f"/image/{prompt_hash}",
-        }
-    )
+    return jsonify({"image": f"/image/{prompt_hash}", "elapsed": elapsed})
 
 
 @app.route("/image/<id>")

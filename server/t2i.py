@@ -1,3 +1,5 @@
+import time
+
 import torch
 from diffusers import ZImagePipeline  # type: ignore
 from PIL.Image import Image
@@ -14,10 +16,9 @@ def initialize():
         return
 
     generator = torch.Generator(device="cuda")
-    generator.manual_seed(42)
 
     pipe = ZImagePipeline.from_pretrained(
-        "Disty0/Z-Image-Turbo-SDNQ-uint4-svd-r32",
+        "Disty0/Z-Image-Turbo-SDNQ-int8",
         torch_dtype=torch.bfloat16,
     )
     pipe.to("cuda")
@@ -30,10 +31,11 @@ def initialize():
     pipe.transformer.set_attention_backend("sage")
 
 
-def generate(prompt: str, shape: tuple[int, int], steps: int) -> Image:
-    assert pipe is not None
+def generate(prompt: str, shape: tuple[int, int], steps: int) -> tuple[Image, float]:
+    assert pipe is not None and generator is not None
+    generator.manual_seed(42)
 
-    print(prompt)
+    start = time.perf_counter()
     image = pipe(
         prompt=[prompt],
         height=shape[0],
@@ -42,5 +44,6 @@ def generate(prompt: str, shape: tuple[int, int], steps: int) -> Image:
         guidance_scale=0,
         generator=generator,
     ).images[0]  # type: ignore
+    elapsed = time.perf_counter() - start
 
-    return image
+    return image, elapsed
